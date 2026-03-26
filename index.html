@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SaveUp | Simulador Interactivo de Ahorro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #ffffff;
+      color: #1A2C3E;
+      line-height: 1.5;
+      scroll-behavior: smooth;
+    }
+
+    :root {
+      --primary-green: #10B981;
+      --primary-dark: #059669;
+      --trust-blue: #3B82F6;
+      --gray-bg: #F9FAFB;
+      --gray-light: #F3F4F6;
+      --gray-border: #E5E7EB;
+      --text-dark: #111827;
+      --text-muted: #4B5563;
+      --shadow-sm: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 20px 25px -5px rgba(0, 0, 0, 0.08);
+      --radius-xl: 1.5rem;
+      --radius-lg: 1rem;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    section {
+      padding: 4rem 0;
+    }
+
+    h1, h2, h3 {
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    h1 { font-size: 2.8rem; line-height: 1.2; }
+    h2 { font-size: 2rem; margin-bottom: 1.5rem; text-align: center; }
+    h3 { font-size: 1.5rem; margin-bottom: 0.75rem; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--primary-green);
+      color: white;
+      font-weight: 700;
+      padding: 0.9rem 2rem;
+      border-radius: 60px;
+      transition: all 0.2s ease;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 20px -12px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--primary-green);
+      color: var(--primary-green);
+      font-weight: 600;
+      padding: 0.8rem 1.8rem;
+      border-radius: 60px;
+      transition: 0.2s;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-green);
+      color: white;
+    }
+
+    .main-header {
+      background: white;
+      padding: 1.2rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+      background: rgba(255,255,255,0.95);
+      border-bottom: 1px solid var(--gray-border);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo-img {
+      height: 70px;
+      width: auto;
+      object-fit: contain;
+      transition: transform 0.3s ease;
+    }
+
+    .logo-img:hover {
+      transform: scale(1.02);
+    }
+
+    .logo-text {
+      font-weight: 800;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .logo-text span {
+      background: linear-gradient(135deg, #10B981 0%, #3B82F6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .objetivos-section {
+      background: linear-gradient(135deg, #10B98108 0%, #3B82F608 100%);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      margin: 1rem 0;
+    }
+
+    .objetivos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .objetivo-card {
+      background: white;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      border: 1px solid var(--gray-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .objetivo-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-green);
+    }
+
+    .objetivo-icon {
+      font-size: 2.5rem;
+      color: var(--primary-green);
+      margin-bottom: 1rem;
+    }
+
+    .objetivo-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-dark);
+    }
+
+    .objetivo-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .simulador-principal {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      margin: 2rem 0;
+      color: white;
+      box-shadow: var(--shadow-md);
+    }
+
+    .simulador-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .simulador-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      .logo-img {
+        height: 50px;
+      }
+      .logo-text {
+        font-size: 1.4rem;
+      }
+      h1 { font-size: 2rem; }
+    }
+
+    .panel-control {
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 1rem;
+      padding: 1.5rem;
+    }
+
+    .panel-grafica {
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 1rem;
+      padding: 1.5rem;
+    }
+
+    .input-grupo {
+      margin-bottom: 1.5rem;
+    }
+
+    .input-grupo label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #94A3B8;
+    }
+
+    .input-grupo input {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      border-radius: 1rem;
+      border: 1px solid #334155;
+      background: #0F172A;
+      color: white;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+
+    .input-grupo input:focus {
+      outline: none;
+      border-color: var(--primary-green);
+    }
+
+    .montos-rapidos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 0.8rem;
+    }
+
+    .monto-rapido-btn {
+      background: #1E293B;
+      padding: 0.6rem 1rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid #334155;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #94A3B8;
+    }
+
+    .monto-rapido-btn:hover {
+      background: var(--primary-green);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .metas-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .meta-boton {
+      background: #1E293B;
+      padding: 0.7rem 1.2rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: 1px solid #334155;
+      font-size: 0.9rem;
+    }
+
+    .meta-boton:hover {
+      background: var(--primary-green);
+      transform: translateY(-2px);
+    }
+
+    .meta-boton.active {
+      background: var(--primary-green);
+      border-color: var(--primary-green);
+    }
+
+    .resultado-redondeo {
+      background: #0F172A;
+      border-radius: 1rem;
+      padding: 1.2rem;
+      margin: 1rem 0;
+      text-align: center;
+      border: 1px solid #334155;
+    }
+
+    .ahorro-grande {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--primary-green);
+      margin: 0.5rem 0;
+    }
+
+    .progreso-meta {
+      margin-top: 1rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: #334155;
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 0.5rem 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary-green);
+      border-radius: 20px;
+      transition: width 0.5s ease;
+    }
+
+    .historial-compras {
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 1rem;
+    }
+
+    .historial-item {
+      background: #1E293B;
+      padding: 0.8rem;
+      border-radius: 0.8rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .btn-simular {
+      background: var(--primary-green);
+      color: white;
+      padding: 0.9rem 1.5rem;
+      border-radius: 2rem;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+      margin-top: 1rem;
+    }
+
+    .btn-simular:hover {
+      background: var(--primary-dark);
+      transform: scale(1.02);
+    }
+
+    .btn-secundario {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #94A3B8;
+      padding: 0.7rem 1.2rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 0.8rem;
+      width: 100%;
+    }
+
+    .btn-secundario:hover {
+      border-color: var(--primary-green);
+      color: var(--primary-green);
+    }
+
+    .steps, .benefits-list, .testimonials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: center;
+    }
+
+    .step {
+      text-align: center;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .step-number {
+      background: var(--primary-green);
+      width: 48px;
+      height: 48px;
+      border-radius: 60px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .benefit-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .benefit-item i {
+      color: var(--primary-green);
+      font-size: 1.4rem;
+    }
+
+    .testimonial {
+      background: var(--gray-bg);
+      border-radius: 1.5rem;
+      padding: 1.8rem;
+      max-width: 320px;
+    }
+
+    footer {
+      background: #0F172A;
+      color: #CBD5E1;
+      padding: 3rem 0 2rem;
+    }
+
+    .footer-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      justify-content: center;
+    }
+
+    .form-group input {
+      flex: 1;
+      padding: 0.9rem 1.2rem;
+      border-radius: 60px;
+      border: 1px solid var(--gray-border);
+      font-size: 1rem;
+      min-width: 200px;
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(25px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .bg-soft {
+      background-color: var(--gray-bg);
+    }
+
+    canvas {
+      max-height: 280px;
+    }
+
+    .meta-alcanzada {
+      color: #F59E0B;
+      font-weight: bold;
+      text-align: center;
+      margin-top: 1rem;
+      padding: 0.8rem;
+      background: rgba(245, 158, 11, 0.15);
+      border-radius: 1rem;
+      animation: pulse 0.6s ease;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    .total-compras {
+      margin-top: 0.8rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #94A3B8;
+      padding: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="main-header">
+    <div class="container header-content">
+      <div class="logo-area">
+        <img src="logo.png" alt="SaveUp Logo" class="logo-img" onerror="this.onerror=null; this.style.display='none';">
+        <div class="logo-text">Save<span>Up</span></div>
+      </div>
+      <div class="nav-links" style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
+        <a href="#objetivos" style="color: #4B5563; text-decoration: none; font-weight: 500;">Objetivos</a>
+        <a href="#simulador" style="color: #4B5563; text-decoration: none; font-weight: 500;">Simulador</a>
+        <a href="#funciona" style="color: #4B5563; text-decoration: none;">Cómo funciona</a>
+        <a href="#waitlist-cta" class="btn-outline" style="padding: 0.5rem 1.2rem;">Registrarme</a>
+      </div>
+    </div>
+  </header>
+
+  <section style="padding-top: 2rem;">
+    <div class="container">
+      <div style="display: flex; flex-wrap: wrap; gap: 2rem; align-items: center;">
+        <div style="flex: 1;">
+          <span style="background: #E6F7EC; color: #0B5E42; padding: 0.2rem 0.8rem; border-radius: 30px;">✨ Ahorro inteligente</span>
+          <h1 style="margin: 1rem 0;">SaveUp – Ahorra sin darte cuenta</h1>
+          <p style="font-size: 1.2rem; color: var(--text-muted);">Convierte tus compras diarias en ahorro automático mediante redondeos y microaportaciones inteligentes.</p>
+          <p style="margin-top: 1rem; font-size: 1.1rem; color: var(--primary-green); font-weight: 600;">"Save money without even noticing"</p>
+          <div style="display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap;">
+            <a href="#simulador" class="btn-primary"><i class="fas fa-calculator"></i> Probar simulador</a>
+            <a href="#waitlist-cta" class="btn-outline"><i class="fas fa-envelope"></i> Lista de espera</a>
+          </div>
+        </div>
+        <div style="flex: 1; background: var(--gray-bg); border-radius: 1.5rem; padding: 1.5rem; text-align: center;">
+          <i class="fas fa-chart-line" style="font-size: 3rem; color: var(--primary-green);"></i>
+          <p style="margin-top: 1rem;"><strong>Simulador interactivo</strong><br>Ingresa cualquier monto: 1000, 1500, 2000, 4000, 5000 y más</p>
+          <div style="margin-top: 1rem; display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap;">
+            <span style="background: #E5E7EB; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem;">💰 Redondeo automático</span>
+            <span style="background: #E5E7EB; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem;">🎯 Metas personalizables</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN DE OBJETIVOS -->
+  <section id="objetivos">
+    <div class="container">
+      <h2>🎯 Nuestros Objetivos</h2>
+      <div class="objetivos-section">
+        <div class="objetivos-grid">
+          <div class="objetivo-card"><div class="objetivo-icon"><i class="fas fa-lightbulb"></i></div><h3>Validar el concepto</h3><p>Presentar SaveUp y medir el interés real del mercado en México</p></div>
+          <div class="objetivo-card"><div class="objetivo-icon"><i class="fas fa-children"></i></div><h3>Educar sobre ahorro</h3><p>Mostrar que ahorrar no requiere grandes sacrificios, solo constancia</p></div>
+          <div class="objetivo-card"><div class="objetivo-icon"><i class="fas fa-hand-holding-heart"></i></div><h3>Generar confianza</h3><p>Demostrar seguridad y transparencia en productos financieros</p></div>
+          <div class="objetivo-card"><div class="objetivo-icon"><i class="fas fa-users"></i></div><h3>Construir comunidad</h3><p>Crear lista de espera de usuarios interesados en el lanzamiento</p></div>
+          <div class="objetivo-card"><div class="objetivo-icon"><i class="fas fa-chart-simple"></i></div><h3>Medir conversión</h3><p>Analizar métricas: visitas, registros, interés en la app</p></div>
+          <div class="objetivo-card"><div class="objetivo-icon"><i class="fas fa-mobile-alt"></i></div><h3>Validar MVP</h3><p>Confirmar que el mensaje y la propuesta de valor son atractivos</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="simulador" class="bg-soft">
+    <div class="container">
+      <h2>💰 Simulador interactivo de ahorro</h2>
+      <p style="text-align: center; margin-bottom: 2rem;">Ingresa cualquier monto de compra, selecciona tu meta y mira cómo crece tu ahorro en tiempo real</p>
+      
+      <div class="simulador-principal">
+        <div class="simulador-grid">
+          <div class="panel-control">
+            <h3 style="color: var(--primary-green); margin-bottom: 1rem;"><i class="fas fa-sliders-h"></i> Controles</h3>
+            
+            <div class="input-grupo">
+              <label><i class="fas fa-bullseye"></i> Selecciona tu meta de ahorro</label>
+              <div class="metas-selector" id="metasContainer">
+                <div class="meta-boton active" data-meta-nombre="Viaje ✈️" data-meta-valor="8000"><i class="fas fa-plane-departure"></i> Viaje ($8,000)</div>
+                <div class="meta-boton" data-meta-nombre="Laptop 💻" data-meta-valor="15000"><i class="fas fa-laptop"></i> Laptop ($15,000)</div>
+                <div class="meta-boton" data-meta-nombre="Celular 📱" data-meta-valor="12000"><i class="fas fa-mobile-alt"></i> Celular ($12,000)</div>
+                <div class="meta-boton" data-meta-nombre="Auto 🚗" data-meta-valor="50000"><i class="fas fa-car"></i> Auto ($50,000)</div>
+                <div class="meta-boton" data-meta-nombre="Fondo emergencia 🏦" data-meta-valor="20000"><i class="fas fa-shield-alt"></i> Emergencia ($20,000)</div>
+                <div class="meta-boton" data-meta-nombre="Personalizada ✨" data-meta-valor="custom"><i class="fas fa-star"></i> Personalizada</div>
+              </div>
+            </div>
+
+            <div class="input-grupo">
+              <label><i class="fas fa-shopping-cart"></i> Monto de tu compra (MXN)</label>
+              <input type="number" id="montoCompra" value="47" step="1" min="1" placeholder="Ejemplo: 47, 1000, 1500, 2000, 4000, 5000">
+              <div class="montos-rapidos">
+                <div class="monto-rapido-btn" data-monto="1000">$1,000</div>
+                <div class="monto-rapido-btn" data-monto="1500">$1,500</div>
+                <div class="monto-rapido-btn" data-monto="2000">$2,000</div>
+                <div class="monto-rapido-btn" data-monto="4000">$4,000</div>
+                <div class="monto-rapido-btn" data-monto="5000">$5,000</div>
+              </div>
+            </div>
+
+            <div class="resultado-redondeo">
+              <div style="font-size: 0.9rem; color: #94A3B8;">Con esta compra ahorrarías:</div>
+              <div class="ahorro-grande">$<span id="ahorroInstantaneo">3.00</span> MXN</div>
+              <div style="font-size: 0.85rem;">Compra: $<span id="montoPreview">47.00</span> → Redondeo a $<span id="redondeoPreview">50.00</span></div>
+            </div>
+
+            <button class="btn-simular" id="btnAgregarCompra"><i class="fas fa-plus-circle"></i> Simular esta compra (+ ahorro)</button>
+            <button class="btn-secundario" id="btnReiniciar"><i class="fas fa-sync-alt"></i> Reiniciar simulación</button>
+
+            <div class="historial-compras" id="historialLista"><div style="text-align: center; color: #94A3B8; padding: 1rem;"><i class="fas fa-clock"></i> Historial de compras simuladas</div></div>
+            <div class="total-compras" id="totalCompras">Total de compras: 0</div>
+          </div>
+
+          <div class="panel-grafica">
+            <h3 style="color: var(--primary-green); margin-bottom: 1rem;"><i class="fas fa-chart-line"></i> Evolución de tu ahorro</h3>
+            <canvas id="graficaAhorro" style="width: 100%; height: 250px;"></canvas>
+            
+            <div class="progreso-meta" style="margin-top: 1.5rem;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span><strong>🎯 Meta:</strong> <span id="metaNombreDisplay">Viaje ✈️</span></span>
+                <span><strong>💰 Meta total:</strong> $<span id="metaValorDisplay">8,000</span></span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
+              <div style="display: flex; justify-content: space-between; margin-top: 0.5rem;">
+                <span><strong>📊 Ahorro acumulado:</strong> $<span id="ahorroAcumuladoDisplay">0.00</span></span>
+                <span><strong>📈 Progreso:</strong> <span id="progresoPorcentaje">0</span>%</span>
+              </div>
+              <div id="metaAlcanzadaMsg" style="margin-top: 1rem;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="problema"><div class="container fade-up"><h2>El problema</h2><div style="max-width: 800px; margin: 0 auto; text-align: center;"><p>Muchos jóvenes quieren ahorrar, pero no saben por dónde empezar. Entre gastos diarios, suscripciones y compromisos financieros, el ahorro suele quedar en segundo plano.</p><p style="margin-top: 1rem;"><strong>La realidad es que ahorrar debería ser sencillo y automático.</strong></p></div></div></section>
+  <section id="funciona" class="bg-soft"><div class="container fade-up"><h2>¿Cómo funciona?</h2><div class="steps"><div class="step"><div class="step-number">1</div><h3>Conecta tu cuenta</h3><p>Vincula tu cuenta bancaria de forma segura</p></div><div class="step"><div class="step-number">2</div><h3>Redondeo automático</h3><p>Compra $47 → Redondeo $50 → Ahorras $3</p></div><div class="step"><div class="step-number">3</div><h3>Cumple tus metas</h3><p>Observa cómo tu dinero crece</p></div></div></div></section>
+  <section><div class="container fade-up"><h2>Beneficios</h2><div class="benefits-list"><div class="benefit-item"><i class="fas fa-robot"></i> Ahorro automático</div><div class="benefit-item"><i class="fas fa-leaf"></i> No afecta tu estilo de vida</div><div class="benefit-item"><i class="fas fa-microchip"></i> Microaportaciones inteligentes</div><div class="benefit-item"><i class="fas fa-chart-line"></i> Metas visuales motivadoras</div><div class="benefit-item"><i class="fas fa-mobile-alt"></i> Control total desde tu celular</div></div></div></section>
+  <section class="bg-soft"><div class="container fade-up"><h2>Testimonios</h2><div class="testimonials"><div class="testimonial"><i class="fas fa-quote-left" style="color: var(--primary-green);"></i><p>“Con SaveUp ahorré $3,200 en 2 meses sin darme cuenta.”</p><strong>— Sofía, 23 años</strong></div><div class="testimonial"><i class="fas fa-quote-left" style="color: var(--primary-green);"></i><p>“Mis pequeñas compras se convierten en ahorro real.”</p><strong>— Diego, 21 años</strong></div></div></div></section>
+
+  <section id="waitlist-cta" style="text-align: center;"><div class="container"><h2>Empieza hoy a construir tu futuro financiero</h2><form id="waitlistForm" style="max-width: 500px; margin: 2rem auto;"><div class="form-group"><input type="text" id="nombre" placeholder="Tu nombre" required><input type="email" id="emailReg" placeholder="correo@ejemplo.com" required><button type="submit" class="btn-primary">Unirme a la lista <i class="fas fa-arrow-right"></i></button></div><div id="formFeedback"></div></form></div></section>
+
+  <footer><div class="container footer-grid"><div><i class="fas fa-piggy-bank"></i> SaveUp - Ahorro automático</div><div><i class="fas fa-envelope"></i> hola@saveup.mx</div><div><a href="#" style="color:#CBD5E1;">Aviso de privacidad</a> | <a href="#" style="color:#CBD5E1;">Términos</a></div><div><i class="fab fa-instagram"></i> <i class="fab fa-tiktok"></i> <i class="fab fa-twitter"></i></div></div></footer>
+
+<script>
+let historialCompras = [];
+let ahorroTotal = 0;
+let metaActual = { nombre: "Viaje ✈️", valor: 8000 };
+
+const montoInput = document.getElementById('montoCompra');
+const ahorroInstantaneoSpan = document.getElementById('ahorroInstantaneo');
+const montoPreviewSpan = document.getElementById('montoPreview');
+const redondeoPreviewSpan = document.getElementById('redondeoPreview');
+const ahorroAcumuladoDisplay = document.getElementById('ahorroAcumuladoDisplay');
+const metaNombreDisplay = document.getElementById('metaNombreDisplay');
+const metaValorDisplaySpan = document.getElementById('metaValorDisplay');
+const progressFill = document.getElementById('progressFill');
+const progresoPorcentajeSpan = document.getElementById('progresoPorcentaje');
+const metaAlcanzadaMsg = document.getElementById('metaAlcanzadaMsg');
+const historialListaDiv = document.getElementById('historialLista');
+const totalComprasSpan = document.getElementById('totalCompras');
+
+let graficaAhorro;
+
+// 🔢 Redondeo
+function calcularRedondeo(monto) {
+  let redondeo = Math.ceil(monto);
+  let ahorro = redondeo - monto;
+  return { redondeo, ahorro };
+}
+
+// 👀 Preview en tiempo real
+function actualizarPreview() {
+  let monto = parseFloat(montoInput.value) || 0;
+  if (monto < 0) monto = 0;
+
+  let { redondeo, ahorro } = calcularRedondeo(monto);
+
+  ahorroInstantaneoSpan.textContent = ahorro.toFixed(2);
+  montoPreviewSpan.textContent = monto.toFixed(2);
+  redondeoPreviewSpan.textContent = redondeo.toFixed(2);
+}
+
+// 🔄 Actualizar UI
+function actualizarInterfazCompleta() {
+  ahorroAcumuladoDisplay.textContent = ahorroTotal.toFixed(2);
+  metaNombreDisplay.textContent = metaActual.nombre;
+  metaValorDisplaySpan.textContent = metaActual.valor.toLocaleString();
+
+  let porcentaje = (ahorroTotal / metaActual.valor) * 100;
+  porcentaje = Math.min(porcentaje, 100);
+
+  progresoPorcentajeSpan.textContent = porcentaje.toFixed(1);
+  progressFill.style.width = porcentaje + "%";
+
+  if (ahorroTotal >= metaActual.valor) {
+    metaAlcanzadaMsg.innerHTML = '<div class="meta-alcanzada">🎉 ¡Meta alcanzada!</div>';
+  } else {
+    metaAlcanzadaMsg.innerHTML = '';
+  }
+
+  totalComprasSpan.textContent = "Total de compras: " + historialCompras.length;
+
+  // historial
+  if (historialCompras.length === 0) {
+    historialListaDiv.innerHTML = '<div style="text-align:center;color:#94A3B8;">Sin compras aún</div>';
+  } else {
+    historialListaDiv.innerHTML = historialCompras.map(item => `
+      <div class="historial-item">
+        <span>$${item.monto.toFixed(2)}</span>
+        <span>+${item.ahorro.toFixed(2)}</span>
+      </div>
+    `).join('');
+  }
+
+  actualizarGrafica();
+}
+
+// 📊 Gráfica
+function crearGrafica() {
+  const ctx = document.getElementById('graficaAhorro').getContext('2d');
+
+  graficaAhorro = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'Ahorro acumulado',
+        data: [],
+        borderColor: '#10B981',
+        backgroundColor: 'rgba(16,185,129,0.2)',
+        fill: true,
+        tension: 0.3
+      }]
+    },
+    options: {
+      responsive: true,
+      animation: {
+        duration: 800
+      },
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      }
+    }
+  });
+}
+
+function actualizarGrafica() {
+  if (!graficaAhorro) return;
+
+  let acumulado = 0;
+
+  const nuevosDatos = historialCompras.map(item => {
+    acumulado += item.ahorro;
+    return acumulado;
+  });
+
+  graficaAhorro.data.labels = historialCompras.map((_, i) => "Compra " + (i + 1));
+  graficaAhorro.data.datasets[0].data = nuevosDatos;
+
+  graficaAhorro.update();
+}
+
+// ➕ Agregar compra
+document.getElementById('btnAgregarCompra').addEventListener('click', () => {
+  let monto = parseFloat(montoInput.value);
+  if (!monto || monto <= 0) return;
+
+  let { ahorro } = calcularRedondeo(monto);
+
+  ahorroTotal += ahorro;
+
+  historialCompras.push({
+    monto,
+    ahorro
+  });
+
+  actualizarInterfazCompleta();
+  actualizarGrafica(); 
+});
+
+// 🔄 Reiniciar
+document.getElementById('btnReiniciar').addEventListener('click', () => {
+  historialCompras = [];
+  ahorroTotal = 0;
+  actualizarInterfazCompleta();
+});
+
+// 🎯 Selección de metas
+document.querySelectorAll('.meta-boton').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.meta-boton').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    if (btn.dataset.metaValor === "custom") {
+      let valor = prompt("Ingresa tu meta:");
+      if (!valor) return;
+
+      metaActual = {
+        nombre: "Meta personalizada",
+        valor: parseFloat(valor)
+      };
+    } else {
+      metaActual = {
+        nombre: btn.dataset.metaNombre,
+        valor: parseFloat(btn.dataset.metaValor)
+      };
+    }
+
+    actualizarInterfazCompleta();
+  });
+});
+
+// ⚡ Botones rápidos
+document.querySelectorAll('.monto-rapido-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    montoInput.value = btn.dataset.monto;
+    actualizarPreview();
+  });
+});
+
+// ⌨️ Input
+montoInput.addEventListener('input', actualizarPreview);
+
+// 🚀 INIT
+window.onload = () => {
+  crearGrafica();
+  actualizarPreview();
+  actualizarInterfazCompleta();
+};
+</script>
